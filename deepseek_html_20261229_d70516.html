@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Aviation English — Speaking & Dictation (Flight 9 & 10)</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+
+    body {
+        background: linear-gradient(180deg, #f0fdfa 0%, #fefcf5 100%);
+        color: #134e4a;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+        padding: 15px;
+    }
+
+    header { text-align: center; margin-bottom: 12px; width: 100%; }
+    h1 { color: #0f766e; font-size: 1.35rem; margin-bottom: 4px; line-height: 1.2; }
+    p.subtitle { color: #64748b; font-size: 0.82rem; font-weight: 500; }
+
+    /* Mode selector */
+    .mode-selector {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 15px;
+        width: 100%;
+        max-width: 680px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    .mode-btn {
+        flex: 1 1 110px;
+        background-color: #ffffff;
+        color: #64748b;
+        border: 2px solid #cbd5e1;
+        padding: 10px 6px;
+        border-radius: 12px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 0.8rem;
+        transition: all 0.2s ease;
+        text-align: center;
+        min-width: 100px;
+    }
+    .mode-btn.active {
+        background: linear-gradient(135deg, #0d9488, #0f766e);
+        color: white;
+        border-color: #0f766e;
+        box-shadow: 0 4px 12px rgba(13,148,136,0.35);
+        transform: translateY(-1px);
+    }
+    .mode-btn:hover:not(.active) { border-color: #0d9488; color: #0f766e; }
+
+    /* ====== GAME VIEWS (shared) ====== */
+    .game-view {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+        max-width: 650px;
+    }
+    .game-view.active { display: flex; }
+
+    .stats {
+        display: flex;
+        justify-content: space-between;
+        width: 100%;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #0f766e;
+        margin-bottom: 10px;
+        background: white;
+        padding: 10px 16px;
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+    .stats span:last-child { color: #f97316; }
+
+    .progress-bar-outer {
+        width: 100%;
+        height: 8px;
+        background: #e2e8f0;
+        border-radius: 6px;
+        overflow: hidden;
+        margin-bottom: 14px;
+    }
+    .progress-bar-inner {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #0d9488, #14b8a6, #f97316);
+        border-radius: 6px;
+        transition: width 0.4s ease;
+    }
+
+    .category-badge {
+        display: inline-block;
+        background: #ccfbf1;
+        color: #0f766e;
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 4px 10px;
+        border-radius: 20px;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .prompt-box {
+        background: white;
+        border-left: 4px solid #0d9488;
+        padding: 14px 16px;
+        border-radius: 10px;
+        width: 100%;
+        margin-bottom: 14px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+        text-align: center;
+    }
+    .prompt-box .es-text {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #334155;
+        margin-bottom: 6px;
+    }
+    .prompt-box .en-target {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #0f766e;
+        line-height: 1.35;
+    }
+    .prompt-box .hint-text {
+        font-size: 0.75rem;
+        color: #64748b;
+        margin-top: 6px;
+        font-style: italic;
+    }
+
+    .audio-btn {
+        background: linear-gradient(135deg, #0d9488, #0f766e);
+        color: white;
+        border: none;
+        padding: 14px 22px;
+        font-size: 0.98rem;
+        font-weight: 700;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(13,148,136,0.35);
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 14px;
+        width: 100%;
+        max-width: 320px;
+    }
+    .audio-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(13,148,136,0.45); }
+    .audio-btn.pulsing { animation: pulse 1.4s infinite; }
+    @keyframes pulse {
+        0%,100% { box-shadow: 0 6px 16px rgba(13,148,136,0.35); }
+        50% { box-shadow: 0 6px 24px rgba(13,148,136,0.65); }
+    }
+
+    .mic-btn {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        border: none;
+        padding: 16px 24px;
+        font-size: 1.05rem;
+        font-weight: 800;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(249,115,22,0.4);
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        width: 100%;
+        max-width: 340px;
+    }
+    .mic-btn:hover { transform: translateY(-2px); }
+    .mic-btn.listening {
+        background: linear-gradient(135deg, #dc2626, #b91c1c);
+        animation: micPulse 1s infinite;
+    }
+    @keyframes micPulse {
+        0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,0.5); }
+        50% { box-shadow: 0 0 0 14px rgba(220,38,38,0); }
+    }
+    .mic-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ====== DICTATION + SPEAKING INPUT ====== */
+    .type-area { width: 100%; margin-bottom: 12px; }
+    .type-area input {
+        width: 100%;
+        padding: 15px 16px;
+        font-size: 1rem;
+        border: 3px solid #cbd5e1;
+        border-radius: 12px;
+        outline: none;
+        transition: all 0.2s;
+        background: white;
+        font-family: inherit;
+        color: #134e4a;
+    }
+    .type-area input:focus { border-color: #0d9488; box-shadow: 0 0 0 4px rgba(13,148,136,0.15); }
+    .type-area input.correct { border-color: #16a34a; background: #f0fdf4; color: #14532d; }
+    .type-area input.wrong { border-color: #dc2626; background: #fef2f2; color: #7f1d1d; animation: shake 0.4s; }
+    @keyframes shake {
+        0%,100% { transform: translateX(0); }
+        25%,75% { transform: translateX(-6px); }
+        50% { transform: translateX(6px); }
+    }
+
+    .input-actions { display: flex; gap: 10px; width: 100%; margin-top: 8px; flex-wrap: wrap; }
+    .input-actions button { flex: 1; min-width: 100px; }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #0d9488, #0f766e);
+        color: white;
+        border: none;
+        padding: 13px 18px;
+        font-size: 0.92rem;
+        font-weight: 700;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 4px 10px rgba(13,148,136,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-secondary {
+        background: white;
+        color: #0f766e;
+        border: 2px solid #0d9488;
+        padding: 11px 16px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .btn-secondary:hover { background: #f0fdfa; }
+    .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-next {
+        background: linear-gradient(135deg, #16a34a, #15803d);
+        color: white;
+        border: none;
+        padding: 14px 28px;
+        font-size: 1rem;
+        font-weight: 700;
+        border-radius: 50px;
+        cursor: pointer;
+        display: none;
+        box-shadow: 0 4px 12px rgba(22,163,74,0.35);
+        margin-top: 14px;
+        width: 100%;
+        max-width: 280px;
+    }
+    .btn-next.show { display: inline-block; animation: pop 0.3s ease; }
+    @keyframes pop { 0%{transform:scale(0.8);} 100%{transform:scale(1);} }
+
+    .feedback {
+        margin-top: 12px;
+        font-size: 0.95rem;
+        font-weight: 700;
+        min-height: 48px;
+        text-align: center;
+        padding: 10px 12px;
+        border-radius: 10px;
+        width: 100%;
+        transition: all 0.2s;
+    }
+    .feedback.correct { color: #14532d; background: #dcfce7; border-left: 4px solid #16a34a; }
+    .feedback.wrong { color: #7f1d1d; background: #fee2e2; border-left: 4px solid #dc2626; }
+    .feedback.neutral { color: #475569; background: #f1f5f9; }
+    .feedback .answer-reveal { display: block; margin-top: 6px; font-size: 0.85rem; opacity: 0.9; font-weight: 600; }
+
+    .transcript-box {
+        width: 100%;
+        background: #f8fafc;
+        border: 1px dashed #94a3b8;
+        border-radius: 10px;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        color: #334155;
+        margin-bottom: 10px;
+        min-height: 44px;
+    }
+    .transcript-box strong { color: #0f766e; }
+
+    /* ====== END SCREEN ====== */
+    .end-screen {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        background: white;
+        padding: 28px 20px;
+        border-radius: 16px;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+        text-align: center;
+        max-width: 480px;
+        width: 100%;
+        margin-top: 10px;
+    }
+    .end-screen.active { display: flex; }
+    .end-screen h2 { color: #0f766e; margin-bottom: 8px; font-size: 1.45rem; }
+    .end-screen p { font-size: 0.95rem; margin-bottom: 14px; color: #475569; }
+    .final-score-display { font-size: 3.4rem; font-weight: 900; color: #f97316; margin: 6px 0; }
+    .final-breakdown { width: 100%; margin: 14px 0; text-align: left; }
+    .breakdown-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 0.85rem; }
+    .breakdown-row .bd-label { width: 120px; font-weight: 700; color: #134e4a; }
+    .breakdown-row .bd-bar { flex: 1; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+    .breakdown-row .bd-bar-inner { height: 100%; background: linear-gradient(90deg, #14b8a6, #0d9488); border-radius: 4px; }
+    .breakdown-row .bd-val { width: 50px; text-align: right; font-weight: 700; color: #0f766e; }
+    .restart-btn {
+        background: linear-gradient(135deg, #f97316, #ea580c);
+        color: white;
+        border: none;
+        padding: 14px 28px;
+        font-size: 1rem;
+        font-weight: 700;
+        border-radius: 50px;
+        cursor: pointer;
+        margin-top: 8px;
+        box-shadow: 0 4px 12px rgba(249,115,22,0.35);
+    }
+
+    .mic-warning {
+        font-size: 0.78rem;
+        color: #b45309;
+        background: #fef3c7;
+        padding: 8px 12px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        width: 100%;
+        text-align: center;
+        display: none;
+    }
+
+    @media (max-width: 480px) {
+        h1 { font-size: 1.15rem; }
+        .stats { font-size: 0.8rem; padding: 8px 12px; }
+        .mode-btn { font-size: 0.72rem; padding: 8px 4px; }
+        .prompt-box .en-target { font-size: 0.98rem; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Aviation English — Flight 9 &amp; 10</h1>
+    <p class="subtitle">Speaking &amp; Dictation Interactive · Be Going To, Prepositions, Can/Could &amp; Zulu Time</p>
+</header>
+
+<div class="mode-selector" id="modeSelector">
+    <button class="mode-btn active" data-mode="speaking">🎙️ Speaking</button>
+    <button class="mode-btn" data-mode="dictation">🎧 Dictation</button>
+    <button class="mode-btn" data-mode="final">🏆 Final</button>
+</div>
+
+<!-- ===== SPEAKING ===== -->
+<div class="game-view active" id="speakingView">
+    <div class="stats">
+        <span>Frase: <span id="speak-count">1</span>/<span id="speak-total">0</span></span>
+        <span>Puntos: <span id="speak-score">0</span></span>
+    </div>
+    <div class="progress-bar-outer"><div class="progress-bar-inner" id="speak-progress"></div></div>
+    
+    <span class="category-badge" id="speakCategory">Flight 9</span>
+    <div class="prompt-box">
+        <div class="es-text" id="speakEs">Cargando...</div>
+        <div class="en-target" id="speakEn">Loading...</div>
+        <div class="hint-text">🎧 Escucha el modelo y repítelo en voz alta con claridad aeronáutica.</div>
+    </div>
+
+    <button class="audio-btn" id="speakAudioBtn" onclick="playSpeakingModel()">🔊 Escuchar Modelo</button>
+
+    <div class="mic-warning" id="micWarning">
+        ⚠️ Tu navegador no soporta reconocimiento de voz nativo. Puedes usar el botón "Evaluar manualmente" o escribir en el cuadro inferior.
+    </div>
+
+    <button class="mic-btn" id="micBtn" onclick="startSpeakingRecognition()">🎙️ Hablar Ahora</button>
+
+    <div class="transcript-box" id="transcriptBox">
+        <strong>Lo que dijiste:</strong> <span id="transcriptText">—</span>
+    </div>
+
+    <div class="type-area">
+        <input type="text" id="speakFallbackInput" placeholder="O escribe tu frase aquí si no usas micrófono..." autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+
+    <div class="input-actions">
+        <button class="btn-primary" id="speakCheckBtn" onclick="checkSpeakingFallback()">Evaluar ✓</button>
+        <button class="btn-secondary" onclick="markSpeakingCorrectManual()">✅ Marcar Correcto</button>
+        <button class="btn-secondary" onclick="skipSpeaking()">Saltar ⏭</button>
+    </div>
+
+    <div class="feedback neutral" id="speakFeedback">Pulsa "Hablar Ahora" o escribe tu respuesta.</div>
+    <button class="btn-next" id="speakNextBtn" onclick="nextSpeaking()">Siguiente ➔</button>
+</div>
+
+<!-- ===== DICTATION ===== -->
+<div class="game-view" id="dictationView">
+    <div class="stats">
+        <span>Frase: <span id="dict-count">1</span>/<span id="dict-total">0</span></span>
+        <span>Puntos: <span id="dict-score">0</span></span>
+    </div>
+    <div class="progress-bar-outer"><div class="progress-bar-inner" id="dict-progress"></div></div>
+    <div class="instruction" style="text-align:center;color:#475569;font-size:0.88rem;font-weight:600;margin-bottom:12px;background:#f8fafc;padding:8px 14px;border-radius:8px;border-left:3px solid #0d9488;width:100%;">
+        🎧 Escucha la frase de aviación y escríbela exactamente como la oyes.
+    </div>
+    <button class="audio-btn pulsing" id="dictAudioBtn" onclick="playDictation()">🔊 Reproducir Audio</button>
+    <div class="type-area">
+        <input type="text" id="dictInput" placeholder="Escribe la frase aquí..." autocomplete="off" autocapitalize="off" spellcheck="false">
+    </div>
+    <div class="input-actions">
+        <button class="btn-primary" id="dictCheckBtn" onclick="checkDictation()">Comprobar ✓</button>
+        <button class="btn-secondary" id="dictSkipBtn" onclick="skipDictation()">Saltar ⏭</button>
+    </div>
+    <div class="feedback neutral" id="dictFeedback">Pulsa reproducir y escucha con atención.</div>
+    <button class="btn-next" id="dictNextBtn" onclick="nextDictation()">Siguiente ➔</button>
+</div>
+
+<!-- ===== FINAL ===== -->
+<div class="end-screen" id="finalView">
+    <h2>🎉 ¡Práctica Completada!</h2>
+    <p>Has terminado Speaking y Dictation de Flight 9 &amp; 10.</p>
+    <div class="final-score-display" id="finalScoreBig">0%</div>
+    <div class="final-breakdown" id="finalBreakdown"></div>
+    <div class="feedback" id="finalMessage" style="width:100%;"></div>
+    <button class="restart-btn" onclick="restartAll()">Reiniciar Todo 🔁</button>
+</div>
+
+<script>
+// ============================================================
+// AVIATION PHRASES DATA (Flight 9 & Flight 10)
+// ============================================================
+const aviationPhrases = [
+    // Flight 9: Be Going To
+    { category: "Flight 9 · Be Going To", en: "I am going to fly.", es: "Voy a volar." },
+    { category: "Flight 9 · Be Going To", en: "He is going to land.", es: "Él va a aterrizar." },
+    { category: "Flight 9 · Be Going To", en: "We are going to depart at 14:00 UTC.", es: "Vamos a despegar a las 14:00 UTC." },
+    { category: "Flight 9 · Be Going To", en: "We are not going to divert.", es: "No nos vamos a desviar." },
+    { category: "Flight 9 · Be Going To", en: "Are they going to board?", es: "¿Ellos van a embarcar?" },
+    { category: "Flight 9 · Be Going To", en: "We are going to encounter moderate turbulence in 10 minutes.", es: "Vamos a encontrar turbulencia moderada en 10 minutos." },
+    { category: "Flight 9 · Be Going To", en: "The dispatch team is going to calculate the fuel requirements.", es: "El equipo de despacho va a calcular los requisitos de combustible." },
+    { category: "Flight 9 · Be Going To", en: "The captain is going to request descent permission.", es: "El capitán va a solicitar permiso de descenso." },
+
+    // Flight 9: Prepositions & Directions
+    { category: "Flight 9 · Directions", en: "Your seat is between the window and the aisle.", es: "Su asiento está entre la ventana y el pasillo." },
+    { category: "Flight 9 · Directions", en: "The oxygen mask is located above you.", es: "La máscara de oxígeno está localizada sobre usted." },
+    { category: "Flight 9 · Directions", en: "The main galley is behind the last row.", es: "La cocina principal está detrás de la última fila." },
+    { category: "Flight 9 · Directions", en: "The life vest is under your seat.", es: "El chaleco salvavidas está bajo su asiento." },
+    { category: "Flight 9 · Directions", en: "The sign is above the door.", es: "El cartel está sobre la puerta." },
+    { category: "Flight 9 · Directions", en: "The restrooms are on the left side of the terminal.", es: "Los baños están a la izquierda de la terminal." },
+    { category: "Flight 9 · Directions", en: "The VIP lounge is across the main hall.", es: "La sala VIP está al otro lado del pasillo principal." },
+    { category: "Flight 9 · Directions", en: "Walk through security and turn left after the security checkpoint.", es: "Camine a través de seguridad y gire a la izquierda después del puesto de seguridad." },
+    { category: "Flight 9 · Directions", en: "The shop is opposite Gate 5.", es: "La tienda está frente a la Puerta 5." },
+
+    // Flight 9: Verbs & Vocab
+    { category: "Flight 9 · Verbs & Vocab", en: "The aircraft is going to arrive at Gate 12.", es: "El avión va a llegar a la Puerta 12." },
+    { category: "Flight 9 · Verbs & Vocab", en: "Please locate the nearest emergency exit.", es: "Por favor ubique la salida de emergencia más cercana." },
+    { category: "Flight 9 · Verbs & Vocab", en: "Please follow the green floor lights to exit.", es: "Por favor siga las luces verdes del piso para salir." },
+    { category: "Flight 9 · Verbs & Vocab", en: "Proceed to Gate B4 and keep your bags out of the aisle.", es: "Proceda a la Puerta B4 y mantenga sus bolsos fuera del pasillo." },
+    { category: "Flight 9 · Verbs & Vocab", en: "Store large bags in the overhead bin.", es: "Guarde las maletas grandes en el compartimento superior." },
+    { category: "Flight 9 · Verbs & Vocab", en: "The flight plan is going to pass the waypoint.", es: "El plan de vuelo va a pasar el punto de ruta." },
+
+    // Flight 10: Can / Could
+    { category: "Flight 10 · Can & Could", en: "We can land on Runway 09.", es: "Podemos aterrizar en la Pista 09." },
+    { category: "Flight 10 · Can & Could", en: "Could we request a delay of ten minutes?", es: "¿Podríamos solicitar una demora de diez minutos?" },
+    { category: "Flight 10 · Can & Could", en: "The pilot could not synchronize the clock.", es: "El piloto no pudo sincronizar el reloj." },
+
+    // Flight 10: Zulu Time
+    { category: "Flight 10 · Zulu Time", en: "Zero three one five Zulu.", es: "Cero tres uno cinco Zulú (03:15Z)." },
+    { category: "Flight 10 · Zulu Time", en: "One four three zero Zulu.", es: "Uno cuatro tres cero Zulú (1430Z)." },
+    { category: "Flight 10 · Zulu Time", en: "Two zero zero zero Zulu.", es: "Dos cero cero cero Zulú (2000Z)." },
+
+    // Flight 10: Action Verbs
+    { category: "Flight 10 · Ops Verbs", en: "Request authorization from ATC and confirm the data.", es: "Solicite autorización del ATC y confirme el dato." },
+    { category: "Flight 10 · Ops Verbs", en: "Readback the exact order received by radio.", es: "Repita la orden exacta recibida por radio." },
+    { category: "Flight 10 · Ops Verbs", en: "Synchronize the chronometer and wristwatch to Zulu time.", es: "Sincronice el cronómetro y el reloj de pulsera a la hora Zulú." },
+    { category: "Flight 10 · Ops Verbs", en: "Postpone the departure due to weather and coordinate times with the ramp.", es: "Retrasar el despegue por clima y coordine tiempos con la rampa." }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let currentMode = 'speaking';
+
+// Speaking
+let speakList = [];
+let speakIndex = 0;
+let speakScore = 0;
+let speakCorrect = 0;
+let speakAnswered = false;
+let recognition = null;
+let isListening = false;
+
+// Dictation
+let dictList = [];
+let dictIndex = 0;
+let dictScore = 0;
+let dictCorrect = 0;
+let dictAnswered = false;
+
+// ============================================================
+// UTILS
+// ============================================================
+function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+function normalize(str) {
+    return str.toLowerCase()
+        .replace(/[.,!?;:'"]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function similarity(a, b) {
+    const wa = normalize(a).split(' ').filter(Boolean);
+    const wb = normalize(b).split(' ').filter(Boolean);
+    if (wa.length === 0) return 0;
+    let matches = 0;
+    const used = new Set();
+    wa.forEach(w => {
+        for (let i = 0; i < wb.length; i++) {
+            if (!used.has(i) && wb[i] === w) { matches++; used.add(i); break; }
+        }
+    });
+    return matches / Math.max(wa.length, wb.length);
+}
+
+function speak(text, rate = 0.82) {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = rate;
+    u.pitch = 1;
+    window.speechSynthesis.speak(u);
+}
+
+// ============================================================
+// MODE SWITCHER
+// ============================================================
+document.getElementById('modeSelector').addEventListener('click', e => {
+    const btn = e.target.closest('.mode-btn');
+    if (!btn) return;
+    switchMode(btn.dataset.mode);
+});
+
+function switchMode(mode) {
+    currentMode = mode;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+
+    document.getElementById('speakingView').classList.remove('active');
+    document.getElementById('dictationView').classList.remove('active');
+    document.getElementById('finalView').classList.remove('active');
+
+    if (mode === 'speaking') {
+        document.getElementById('speakingView').classList.add('active');
+        if (speakList.length === 0 || speakIndex >= speakList.length) startSpeaking();
+    } else if (mode === 'dictation') {
+        document.getElementById('dictationView').classList.add('active');
+        if (dictList.length === 0 || dictIndex >= dictList.length) startDictation();
+    } else if (mode === 'final') {
+        document.getElementById('finalView').classList.add('active');
+        renderFinal();
+    }
+}
+
+// ============================================================
+// SPEAKING SECTION
+// ============================================================
+function startSpeaking() {
+    speakList = shuffle([...aviationPhrases]);
+    speakIndex = 0;
+    speakScore = 0;
+    speakCorrect = 0;
+    document.getElementById('speak-total').textContent = speakList.length;
+    document.getElementById('speak-score').textContent = 0;
+    loadSpeakingRound();
+}
+
+function loadSpeakingRound() {
+    if (speakIndex >= speakList.length) {
+        document.getElementById('speakFeedback').className = 'feedback correct';
+        document.getElementById('speakFeedback').innerHTML = `✅ Speaking completado: <strong>${speakCorrect}/${speakList.length}</strong>`;
+        document.getElementById('speakNextBtn').textContent = 'Ir a Dictation ➔';
+        document.getElementById('speakNextBtn').classList.add('show');
+        document.getElementById('speakNextBtn').onclick = () => switchMode('dictation');
+        document.getElementById('micBtn').disabled = true;
+        return;
+    }
+
+    speakAnswered = false;
+    const item = speakList[speakIndex];
+    document.getElementById('speak-count').textContent = speakIndex + 1;
+    document.getElementById('speak-progress').style.width = ((speakIndex / speakList.length) * 100) + '%';
+    document.getElementById('speakCategory').textContent = item.category;
+    document.getElementById('speakEs').textContent = item.es;
+    document.getElementById('speakEn').textContent = item.en;
+    document.getElementById('transcriptText').textContent = '—';
+    document.getElementById('speakFallbackInput').value = '';
+    document.getElementById('speakFallbackInput').className = '';
+    document.getElementById('speakFallbackInput').disabled = false;
+    document.getElementById('speakFeedback').className = 'feedback neutral';
+    document.getElementById('speakFeedback').textContent = 'Pulsa "Hablar Ahora" o escribe tu respuesta.';
+    document.getElementById('speakNextBtn').classList.remove('show');
+    document.getElementById('speakNextBtn').textContent = 'Siguiente ➔';
+    document.getElementById('speakNextBtn').onclick = nextSpeaking;
+    document.getElementById('micBtn').disabled = false;
+    document.getElementById('micBtn').classList.remove('listening');
+    document.getElementById('micBtn').innerHTML = '🎙️ Hablar Ahora';
+    document.getElementById('speakCheckBtn').disabled = false;
+
+    setTimeout(() => playSpeakingModel(), 350);
+}
+
+function playSpeakingModel() {
+    if (speakIndex < speakList.length) speak(speakList[speakIndex].en, 0.82);
+}
+
+function startSpeakingRecognition() {
+    if (speakAnswered) return;
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        document.getElementById('micWarning').style.display = 'block';
+        document.getElementById('speakFeedback').className = 'feedback wrong';
+        document.getElementById('speakFeedback').textContent = 'Reconocimiento de voz no disponible. Escribe tu frase abajo y pulsa Evaluar.';
+        return;
+    }
+
+    if (isListening) {
+        recognition.stop();
+        return;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    const micBtn = document.getElementById('micBtn');
+    micBtn.classList.add('listening');
+    micBtn.innerHTML = '🔴 Escuchando... (pulsa para detener)';
+    document.getElementById('speakFeedback').className = 'feedback neutral';
+    document.getElementById('speakFeedback').textContent = 'Habla ahora en inglés...';
+
+    recognition.onstart = () => { isListening = true; };
+
+    recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('transcriptText').textContent = transcript;
+        evaluateSpeaking(transcript);
+    };
+
+    recognition.onerror = (event) => {
+        isListening = false;
+        micBtn.classList.remove('listening');
+        micBtn.innerHTML = '🎙️ Hablar Ahora';
+        document.getElementById('speakFeedback').className = 'feedback wrong';
+        document.getElementById('speakFeedback').textContent = 'No se pudo captar audio (' + event.error + '). Intenta de nuevo o escribe abajo.';
+    };
+
+    recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove('listening');
+        micBtn.innerHTML = '🎙️ Hablar Ahora';
+    };
+
+    recognition.start();
+}
+
+function evaluateSpeaking(transcript) {
+    if (speakAnswered) return;
+    speakAnswered = true;
+    const target = speakList[speakIndex].en;
+    const sim = similarity(transcript, target);
+    const correct = sim >= 0.72;
+
+    if (correct) {
+        speakScore += 10;
+        speakCorrect++;
+        document.getElementById('speak-score').textContent = speakScore;
+        document.getElementById('speakFeedback').className = 'feedback correct';
+        document.getElementById('speakFeedback').innerHTML = `✅ ¡Muy bien! (+10 pts)<span class="answer-reveal">Modelo: "${target}"</span>`;
+    } else {
+        document.getElementById('speakFeedback').className = 'feedback wrong';
+        document.getElementById('speakFeedback').innerHTML = `❌ Diferente al modelo. <span class="answer-reveal">Correcto: "${target}"</span>`;
+    }
+    finishSpeakingRound();
+}
+
+function checkSpeakingFallback() {
+    if (speakAnswered) return;
+    const val = document.getElementById('speakFallbackInput').value.trim();
+    if (!val) {
+        document.getElementById('speakFeedback').className = 'feedback wrong';
+        document.getElementById('speakFeedback').textContent = 'Escribe algo o usa el micrófono.';
+        return;
+    }
+    document.getElementById('transcriptText').textContent = val;
+    evaluateSpeaking(val);
+}
+
+function markSpeakingCorrectManual() {
+    if (speakAnswered) return;
+    speakAnswered = true;
+    const target = speakList[speakIndex].en;
+    speakScore += 10;
+    speakCorrect++;
+    document.getElementById('speak-score').textContent = speakScore;
+    document.getElementById('speakFeedback').className = 'feedback correct';
+    document.getElementById('speakFeedback').innerHTML = `✅ Marcado como correcto manualmente (+10 pts)<span class="answer-reveal">"${target}"</span>`;
+    finishSpeakingRound();
+}
+
+function skipSpeaking() {
+    if (speakAnswered) return;
+    speakAnswered = true;
+    const target = speakList[speakIndex].en;
+    document.getElementById('speakFeedback').className = 'feedback wrong';
+    document.getElementById('speakFeedback').innerHTML = `⏭ Saltado. <span class="answer-reveal">Correcto: "${target}"</span>`;
+    finishSpeakingRound();
+}
+
+function finishSpeakingRound() {
+    document.getElementById('micBtn').disabled = true;
+    document.getElementById('speakCheckBtn').disabled = true;
+    document.getElementById('speakFallbackInput').disabled = true;
+    document.getElementById('speakNextBtn').classList.add('show');
+    if (recognition && isListening) recognition.stop();
+}
+
+function nextSpeaking() {
+    speakIndex++;
+    loadSpeakingRound();
+}
+
+document.getElementById('speakFallbackInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+        if (speakAnswered) nextSpeaking();
+        else checkSpeakingFallback();
+    }
+});
+
+// ============================================================
+// DICTATION SECTION
+// ============================================================
+function startDictation() {
+    dictList = shuffle([...aviationPhrases]);
+    dictIndex = 0;
+    dictScore = 0;
+    dictCorrect = 0;
+    document.getElementById('dict-total').textContent = dictList.length;
+    document.getElementById('dict-score').textContent = 0;
+    loadDictationRound();
+}
+
+function loadDictationRound() {
+    if (dictIndex >= dictList.length) {
+        document.getElementById('dictFeedback').className = 'feedback correct';
+        document.getElementById('dictFeedback').innerHTML = `✅ Dictation completado: <strong>${dictCorrect}/${dictList.length}</strong>`;
+        document.getElementById('dictNextBtn').textContent = 'Ver Resultados Finales 🏆';
+        document.getElementById('dictNextBtn').classList.add('show');
+        document.getElementById('dictNextBtn').onclick = () => switchMode('final');
+        document.getElementById('dictCheckBtn').disabled = true;
+        document.getElementById('dictSkipBtn').disabled = true;
+        return;
+    }
+
+    dictAnswered = false;
+    const input = document.getElementById('dictInput');
+    input.value = '';
+    input.className = '';
+    input.disabled = false;
+    document.getElementById('dict-count').textContent = dictIndex + 1;
+    document.getElementById('dict-progress').style.width = ((dictIndex / dictList.length) * 100) + '%';
+    document.getElementById('dictFeedback').className = 'feedback neutral';
+    document.getElementById('dictFeedback').textContent = 'Pulsa reproducir y escucha con atención.';
+    document.getElementById('dictNextBtn').classList.remove('show');
+    document.getElementById('dictNextBtn').textContent = 'Siguiente ➔';
+    document.getElementById('dictCheckBtn').disabled = false;
+    document.getElementById('dictSkipBtn').disabled = false;
+    input.focus();
+
+    setTimeout(() => playDictation(), 350);
+}
+
+function playDictation() {
+    if (dictIndex < dictList.length) speak(dictList[dictIndex].en, 0.8);
+}
+
+function checkDictation() {
+    if (dictAnswered) return;
+    const input = document.getElementById('dictInput');
+    const answer = dictList[dictIndex].en;
+    const typed = input.value;
+    if (!typed.trim()) {
+        document.getElementById('dictFeedback').className = 'feedback wrong';
+        document.getElementById('dictFeedback').textContent = 'Escribe lo que escuchaste antes de comprobar.';
+        return;
+    }
+    dictAnswered = true;
+    const sim = similarity(typed, answer);
+    const correct = sim >= 0.8;
+
+    if (correct) {
+        input.classList.add('correct');
+        const points = sim === 1 ? 10 : 8;
+        dictScore += points;
+        dictCorrect++;
+        document.getElementById('dict-score').textContent = dictScore;
+        document.getElementById('dictFeedback').className = 'feedback correct';
+        document.getElementById('dictFeedback').innerHTML = `✅ ¡Correcto! (+${points} pts)<span class="answer-reveal">"${answer}"</span>`;
+    } else {
+        input.classList.add('wrong');
+        document.getElementById('dictFeedback').className = 'feedback wrong';
+        document.getElementById('dictFeedback').innerHTML = `❌ No coincide del todo. <span class="answer-reveal">Correcto: "${answer}"</span>`;
+    }
+    input.disabled = true;
+    document.getElementById('dictCheckBtn').disabled = true;
+    document.getElementById('dictSkipBtn').disabled = true;
+    document.getElementById('dictNextBtn').classList.add('show');
+}
+
+function skipDictation() {
+    if (dictAnswered) return;
+    dictAnswered = true;
+    const answer = dictList[dictIndex].en;
+    document.getElementById('dictInput').disabled = true;
+    document.getElementById('dictFeedback').className = 'feedback wrong';
+    document.getElementById('dictFeedback').innerHTML = `⏭ Saltado. <span class="answer-reveal">Correcto: "${answer}"</span>`;
+    document.getElementById('dictCheckBtn').disabled = true;
+    document.getElementById('dictSkipBtn').disabled = true;
+    document.getElementById('dictNextBtn').classList.add('show');
+}
+
+function nextDictation() {
+    dictIndex++;
+    loadDictationRound();
+}
+
+document.getElementById('dictInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+        if (dictAnswered) nextDictation();
+        else checkDictation();
+    }
+});
+
+// ============================================================
+// FINAL VIEW
+// ============================================================
+function renderFinal() {
+    const speakPct = speakList.length ? Math.round((speakCorrect / speakList.length) * 100) : 0;
+    const dictPct = dictList.length ? Math.round((dictCorrect / dictList.length) * 100) : 0;
+    const overall = Math.round((speakPct + dictPct) / 2);
+
+    document.getElementById('finalScoreBig').textContent = overall + '%';
+
+    document.getElementById('finalBreakdown').innerHTML = `
+        <div class="breakdown-row">
+            <div class="bd-label">🎙️ Speaking</div>
+            <div class="bd-bar"><div class="bd-bar-inner" style="width:${speakPct}%"></div></div>
+            <div class="bd-val">${speakPct}%</div>
+        </div>
+        <div class="breakdown-row">
+            <div class="bd-label">🎧 Dictation</div>
+            <div class="bd-bar"><div class="bd-bar-inner" style="width:${dictPct}%"></div></div>
+            <div class="bd-val">${dictPct}%</div>
+        </div>
+    `;
+
+    const msg = document.getElementById('finalMessage');
+    if (overall >= 80) {
+        msg.className = 'feedback correct';
+        msg.innerHTML = `🏆 <strong>¡Excelente!</strong> Dominas la fraseología y precisión de Flight 9 &amp; 10.`;
+    } else if (overall >= 60) {
+        msg.className = 'feedback neutral';
+        msg.innerHTML = `👍 <strong>Buen trabajo.</strong> Estás al ${overall}%. Repasa las frases con menor puntuación e inténtalo de nuevo.`;
+    } else {
+        msg.className = 'feedback wrong';
+        msg.innerHTML = `📚 <strong>Sigue practicando.</strong> Estás al ${overall}%. Escucha varias veces el modelo y repite en voz alta.`;
+    }
+}
+
+function restartAll() {
+    speakList = []; speakIndex = 0; speakScore = 0; speakCorrect = 0;
+    dictList = []; dictIndex = 0; dictScore = 0; dictCorrect = 0;
+    switchMode('speaking');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+window.addEventListener('load', () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+        document.getElementById('micWarning').style.display = 'block';
+    }
+    switchMode('speaking');
+});
+</script>
+</body>
+</html>
